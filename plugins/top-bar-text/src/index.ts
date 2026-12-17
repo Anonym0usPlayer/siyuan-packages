@@ -34,8 +34,8 @@ export default class TopBarTextPlugin extends Plugin {
     this.data[STORAGE_NAME].topbarRightCountdown.targetTime ??= this.i18n.topbarRightCountdownTargetTimeDefault;
 
     this.setting = new Setting({
-      confirmCallback: () => {
-        applySetting();
+      confirmCallback: async () => {
+        await applySetting();
       },
     });
 
@@ -157,7 +157,11 @@ export default class TopBarTextPlugin extends Plugin {
 
     this.stopHourlyUpdateTimer();
 
-    await this.removeData(STORAGE_NAME);
+    try {
+      await this.removeData(STORAGE_NAME);
+    } catch (error) {
+      console.error(`${this.displayName}: failed to remove stored data`, error);
+    }
 
     console.log(this.displayName, this.i18n.uninstall);
   }

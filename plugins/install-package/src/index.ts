@@ -442,7 +442,9 @@ export default class InstallPackage extends Plugin {
 
   override uninstall() {
     // 删除 Token 密文文件夹
-    this.removeData("secret");
+    void this.removeData("secret").catch((error) => {
+      console.error(`${this.displayName}: failed to remove token data`, error);
+    });
 
     console.log(this.displayName, "plugin uninstalled");
   }

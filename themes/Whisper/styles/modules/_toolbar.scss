@@ -6,8 +6,8 @@ $toolbar-height: max(var(--b3-ui-toolbar-height, 32px), var(--b3-window-controls
 // 思源原生顶栏融合时的高度。窗口控件覆盖层生效时由思源按窗口控件高度撑开
 $toolbar-height--hide: var(--b3-window-controls-top-height, var(--b3-ui-panel-height, 42px));
 
-// 主菜单
-#barWorkspace {
+// 主菜单（SiYuan 3.8.12 起 id 由 barWorkspace 改为 barMainMenu）
+#barMainMenu {
   min-width: 37px;
 
   .toolbar__svg {

@@ -222,6 +222,47 @@ html {
   // --b3-callout-tip: 技巧 callout 色（默认引用 success）
   // --b3-callout-caution: 注意 callout 色（默认引用 error）
   // --b3-callout-warning: 警告 callout 色（默认引用 highlight-current-background）
+
+  // 3.9.1 新增的语义变量：回映到上面的 Whisper 配色，避免落回默认主题的蓝色值
+  // 文本 / 焦点 / 设置
+  --b3-theme-primary-text: var(--b3-theme-primary);
+  --b3-theme-error-text: var(--b3-theme-error);
+  --b3-focus-color: var(--b3-theme-primary-light);
+  --b3-focus-shadow-color: var(--b3-theme-primary-lighter);
+  --b3-field-hover-border-color: var(--b3-border-color);
+  --b3-toolbar-emphasis: var(--b3-toolbar-color);
+  --b3-config-divider: var(--b3-border-color);
+  --b3-config-description: var(--b3-theme-on-surface);
+
+  // 版面 / 浮层 / 控件
+  --b3-sidebar-background: var(--b3-theme-background);
+  --b3-list-focus: var(--b3-theme-primary-lightest);
+  --b3-menu-shadow: var(--b3-dialog-shadow);
+  --b3-snackbar-background: var(--b3-tooltips-background);
+  --b3-snackbar-color: var(--b3-tooltips-color);
+  --b3-snackbar-error: var(--b3-theme-error);
+  --b3-switch-thumb: var(--b3-switch-border);
+  --b3-switch-thumb-shadow: var(--b3-point-shadow);
+
+  // 按钮：3.9.1 把主按钮 / 文字按钮 / 描边按钮从 --b3-theme-primary 拆成了独立变量
+  --b3-button-background: var(--b3-theme-primary);
+  --b3-button-text-color: var(--b3-theme-primary);
+  --b3-button-white-color: var(--b3-theme-primary);
+  --b3-button-outline-color: var(--b3-theme-primary);
+  --b3-button-outline-shadow: inset 0 0 0 0.6px currentColor;
+  --b3-button-outline-hover-shadow: inset 0 0 0 1px currentColor;
+  --b3-button-hover: var(--b3-theme-primary-lightest);
+  --b3-button-active: var(--b3-theme-primary-lighter);
+
+  // 数据库 / 引用 / 搜索标记
+  --b3-av-grid-line: var(--b3-border-color);
+  --b3-av-calendar-weekend-background: var(--b3-theme-surface);
+  // 复用关系图节点色板，避免图表回落到默认主题的蓝紫色
+  --b3-av-chart-colors: var(--b3-graph-heading-point) var(--b3-graph-math-point) var(--b3-graph-table-point) var(--b3-graph-bq-point) var(--b3-graph-list-point) var(--b3-graph-tag-point) var(--b3-graph-listitem-point) var(--b3-graph-super-point);
+  --b3-embed-border-color: var(--b3-border-color);
+  --b3-bq-border-color: var(--b3-border-color);
+  --b3-search-mark-background: var(--b3-protyle-inline-mark-background);
+  // --b3-select-arrow：默认主题的中性箭头与旧版一致，沿用即可
 }
 
 // ── § 方案：blush / 胭脂 ─────────────────────────────────────────────

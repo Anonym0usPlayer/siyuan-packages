@@ -156,7 +156,7 @@ describe("ConfigService", () => {
     });
 
     it("落盘失败时提示错误并保持对话框打开", async () => {
-      (plugin.saveData as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({ code: 403, msg: "denied" });
+      (plugin.saveData as unknown as ReturnType<typeof vi.fn>).mockRejectedValue({ code: 403, msg: "denied" });
       const dialogElement = { querySelector: vi.fn(() => null) } as unknown as HTMLElement;
       await service.saveFromDialog(dialogElement);
       expect(plugin.showErrorMessage).toHaveBeenCalledWith(expect.stringContaining("[403: denied]"), 20000, "error");

@@ -44,16 +44,12 @@ export async function loadSettings(store: DataStore): Promise<PluginSettings> {
 }
 
 export async function saveSettings(store: DataStore, next: PluginSettings): Promise<void> {
+  await store.saveData(SETTINGS_STORAGE_NAME, next);
   cached = { ...next };
-  await store.saveData(SETTINGS_STORAGE_NAME, cached);
 }
 
 /** 卸载时删除 petal 下的设置文件 */
 export async function removeSettings(store: DataStore): Promise<void> {
-  cached = { ...DEFAULT_SETTINGS };
   await store.removeData(SETTINGS_STORAGE_NAME);
-}
-
-export function setDebugEnabled(enabled: boolean) {
-  cached = { ...cached, debug: enabled };
+  cached = { ...DEFAULT_SETTINGS };
 }

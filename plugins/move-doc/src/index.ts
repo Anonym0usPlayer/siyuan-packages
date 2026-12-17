@@ -41,8 +41,8 @@ export default class PluginSample extends Plugin {
     this.data[STORAGE_NAME].moveDocPosition ??= "follow";
 
     this.setting = new Setting({
-      confirmCallback: () => {
-        this.saveData(STORAGE_NAME, {
+      confirmCallback: async () => {
+        await this.saveData(STORAGE_NAME, {
           expandDocTreeAfterMoveDoc: (document.getElementById("expandDocTreeAfterMoveDoc") as HTMLInputElement).checked,
           moveDocPosition: (document.getElementById("moveDocPosition") as HTMLSelectElement).value as MoveDocPosition,
         });
@@ -96,7 +96,11 @@ export default class PluginSample extends Plugin {
   }
 
   override async uninstall() {
-    await this.removeData(STORAGE_NAME);
+    try {
+      await this.removeData(STORAGE_NAME);
+    } catch (error) {
+      console.error(`${this.displayName}: failed to remove stored data`, error);
+    }
 
     console.log(this.displayName, "plugin uninstalled");
   }

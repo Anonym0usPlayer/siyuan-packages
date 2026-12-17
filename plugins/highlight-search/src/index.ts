@@ -1,6 +1,6 @@
 import { Constants, getAllEditor, getActiveEditor, Plugin, Setting, showMessage } from "siyuan";
 import type { Protyle } from "siyuan";
-import { getSettings, loadSettings, removeSettings, saveSettings, setDebugEnabled, type PluginSettings } from "./case-settings";
+import { getSettings, loadSettings, removeSettings, saveSettings, type PluginSettings } from "./case-settings";
 import { PLUGIN_ICON_SYMBOLS } from "./icons";
 import { getSearchBox, SearchBox } from "./search-box";
 import { SearchHostImpl } from "./search-host";
@@ -150,8 +150,12 @@ export default class PluginHighlight extends Plugin {
     console.log(this.displayName, "plugin unloaded");
   }
 
-  override uninstall() {
-    void removeSettings(this);
+  override async uninstall() {
+    try {
+      await removeSettings(this);
+    } catch (error) {
+      console.error(`${this.displayName}: failed to remove stored data`, error);
+    }
     this.host?.removePersistedStorage();
 
     console.log(this.displayName, "plugin uninstalled");
@@ -162,9 +166,8 @@ export default class PluginHighlight extends Plugin {
     let draft: PluginSettings = { ...getSettings() };
 
     this.setting = new Setting({
-      confirmCallback: () => {
-        setDebugEnabled(draft.debug);
-        void saveSettings(this, draft);
+      confirmCallback: async () => {
+        await saveSettings(this, draft);
       },
     });
 

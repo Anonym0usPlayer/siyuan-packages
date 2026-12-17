@@ -23,8 +23,8 @@ export default class SelectOpenedDocPlugin extends Plugin {
 
     // 插件设置
     this.setting = new Setting({
-      confirmCallback: () => {
-        applySetting();
+      confirmCallback: async () => {
+        await applySetting();
       },
     });
 
@@ -118,7 +118,11 @@ export default class SelectOpenedDocPlugin extends Plugin {
 
   override async uninstall() {
     // 删除配置
-    await this.removeData(STORAGE_NAME);
+    try {
+      await this.removeData(STORAGE_NAME);
+    } catch (error) {
+      console.error(`${this.displayName}: failed to remove stored data`, error);
+    }
 
     console.log(this.displayName, this.i18n.uninstall);
   }

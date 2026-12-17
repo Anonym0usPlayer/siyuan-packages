@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "minAppVersion": "3.3.6",
+  "version": "0.1.1",
+  "minAppVersion": "3.8.10-alpha.5",
   "disabledInPublish": true,
   "displayName": {
     "default": "Code Languages Manager",

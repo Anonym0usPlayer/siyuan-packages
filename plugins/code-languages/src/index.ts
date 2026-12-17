@@ -65,10 +65,10 @@ export default class CodeLanguagesPlugin extends Plugin {
     this.parseAndCacheLanguages();
 
     this.setting = new Setting({
-      confirmCallback: () => {
-        this.config = { ...this.tempConfig };
-        this.saveData(CONFIG_FILE, this.config);
-
+      confirmCallback: async () => {
+        const nextConfig = { ...this.tempConfig };
+        await this.saveData(CONFIG_FILE, nextConfig);
+        this.config = nextConfig;
         this.parseAndCacheLanguages();
       },
       destroyCallback: () => {
@@ -95,8 +95,12 @@ export default class CodeLanguagesPlugin extends Plugin {
     this.eventBus.off("code-language-update", this.languageUpdate);
     this.eventBus.off("code-language-change", this.languageChange);
 
-    await this.removeData(CONFIG_FILE);
-    await this.removeData(STATISTICS_FILE);
+    const removeResults = await Promise.allSettled([this.removeData(CONFIG_FILE), this.removeData(STATISTICS_FILE)]);
+    for (const result of removeResults) {
+      if (result.status === "rejected") {
+        console.error(`${this.displayName}: failed to remove stored data`, result.reason);
+      }
+    }
 
     console.log(this.displayName, this.i18n.uninstall);
   }
@@ -218,7 +222,9 @@ export default class CodeLanguagesPlugin extends Plugin {
 
       this.updateFrequencyOrder(language);
 
-      void this.saveData(STATISTICS_FILE, this.statistics);
+      void this.saveData(STATISTICS_FILE, this.statistics).catch((error) => {
+        console.error(`${this.displayName}: failed to save statistics`, error);
+      });
     }
   };
 

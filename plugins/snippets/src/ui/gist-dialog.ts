@@ -925,10 +925,15 @@ export class GistDialog {
       return;
     }
     // 记录上次导入来源（仅用于下次导入默认源；以完整链接标识）
-    await this.plugin.gistSyncService.saveImportState({
-      gistUrl: data.gistUrl,
-      importedAt: new Date().toISOString(),
-    });
+    try {
+      await this.plugin.gistSyncService.saveImportState({
+        gistUrl: data.gistUrl,
+        importedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      // 来源记录只是下次导入的默认值；写入失败不应影响已经完成的片段导入。
+      this.plugin.console.error("gist import state save failed", error);
+    }
     // 成功消息（含新增/更新计数）
     const message = this.plugin.i18n.gistImportSuccess.replace("${added}", String(result.addedCount)).replace("${updated}", String(result.updatedCount));
     showMessage(this.plugin.displayName + ": " + message, 3000, "info");
