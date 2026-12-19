@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSettings, loadSettings, removeSettings, saveSettings } from "./case-settings";
 
 const createStore = () => ({
-  loadData: vi.fn(async () => ({ debug: false })),
+  loadData: vi.fn(async (): Promise<unknown> => ({ debug: false })),
   saveData: vi.fn(async () => ({ code: 0 })),
   removeData: vi.fn(async () => ({ code: 0 })),
 });
@@ -17,28 +17,37 @@ describe("case-settings 持久化", () => {
     await loadSettings(store);
   });
 
+  const changed = { debug: true, showBreadcrumbButton: false };
+
+  it("新安装和旧配置默认显示面包屑按钮，保留已保存的关闭状态", async () => {
+    store.loadData.mockResolvedValueOnce(changed).mockResolvedValueOnce(undefined).mockResolvedValueOnce({ debug: true });
+    expect(await loadSettings(store)).toEqual(changed);
+    expect(await loadSettings(store)).toEqual({ debug: false, showBreadcrumbButton: true });
+    expect(await loadSettings(store)).toEqual({ debug: true, showBreadcrumbButton: true });
+  });
+
   it("saveSettings 成功后才更新缓存", async () => {
-    await saveSettings(store, { debug: true });
-    expect(store.saveData).toHaveBeenCalledWith("settings.json", { debug: true });
-    expect(getSettings().debug).toBe(true);
+    await saveSettings(store, changed);
+    expect(store.saveData).toHaveBeenCalledWith("settings.json", changed);
+    expect(getSettings()).toEqual(changed);
   });
 
   it("saveSettings 被拒绝时不更新缓存", async () => {
     store.saveData.mockRejectedValue({ code: 403, msg: "Readonly mode" });
-    await expect(saveSettings(store, { debug: true })).rejects.toEqual({ code: 403, msg: "Readonly mode" });
-    expect(getSettings().debug).toBe(false);
+    await expect(saveSettings(store, changed)).rejects.toEqual({ code: 403, msg: "Readonly mode" });
+    expect(getSettings()).toEqual({ debug: false, showBreadcrumbButton: true });
   });
 
   it("removeSettings 被拒绝时保留缓存", async () => {
-    await saveSettings(store, { debug: true });
+    await saveSettings(store, changed);
     store.removeData.mockRejectedValue({ code: 403, msg: "Readonly mode" });
     await expect(removeSettings(store)).rejects.toEqual({ code: 403, msg: "Readonly mode" });
-    expect(getSettings().debug).toBe(true);
+    expect(getSettings()).toEqual(changed);
   });
 
   it("removeSettings 成功后才恢复默认值", async () => {
-    await saveSettings(store, { debug: true });
+    await saveSettings(store, changed);
     await removeSettings(store);
-    expect(getSettings().debug).toBe(false);
+    expect(getSettings()).toEqual({ debug: false, showBreadcrumbButton: true });
   });
 });

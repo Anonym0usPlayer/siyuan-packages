@@ -2,6 +2,7 @@ Find text in the currently open document and highlight all matches. Supports jum
 
 ## How to open
 
+- Click the search button on the right of the breadcrumb bar (enabled by default; you can hide it in the plugin settings)
 - Click the button on the right side of the top bar
 - Default shortcut `Ctrl+Shift+Alt+F` / `⌥⇧⌘F`: open search
 - Default shortcut `Ctrl+Shift+Alt+R` / `⌥⇧⌘R`: open find and replace

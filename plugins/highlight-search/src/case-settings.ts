@@ -2,11 +2,13 @@
 export const SETTINGS_STORAGE_NAME = "settings.json";
 
 export interface PluginSettings {
+  showBreadcrumbButton: boolean;
   /** 调试信息：跳转日志、端到端查询耗时；默认关闭以避免无关计算 */
   debug: boolean;
 }
 
 const DEFAULT_SETTINGS: PluginSettings = {
+  showBreadcrumbButton: true,
   debug: false,
 };
 
@@ -28,18 +30,19 @@ export function isDebugEnabled(): boolean {
 }
 
 export async function loadSettings(store: DataStore): Promise<PluginSettings> {
+  const next = { ...DEFAULT_SETTINGS };
   try {
     const data = await store.loadData(SETTINGS_STORAGE_NAME);
-    if (data && typeof data === "object") {
-      const next = { ...DEFAULT_SETTINGS };
-      if (typeof (data as PluginSettings).debug === "boolean") {
-        next.debug = (data as PluginSettings).debug;
-      }
-      cached = next;
+    if (typeof data?.showBreadcrumbButton === "boolean") {
+      next.showBreadcrumbButton = data.showBreadcrumbButton;
+    }
+    if (typeof data?.debug === "boolean") {
+      next.debug = data.debug;
     }
   } catch {
-    cached = { ...DEFAULT_SETTINGS };
+    // 读取失败时使用默认设置
   }
+  cached = next;
   return cached;
 }
 

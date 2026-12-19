@@ -21,6 +21,8 @@
   "close": "关闭",
   "caseSensitiveToggle": "区分大小写",
   "wholeWordToggle": "全字匹配",
+  "settingBreadcrumb": "显示面包屑按钮",
+  "settingBreadcrumbDesc": "在面包屑右侧显示搜索按钮，点击可搜索当前文档",
   "settingDebug": "调试信息",
   "settingDebugDesc": "开启后输出跳转日志，并在计数区显示端到端查询耗时"
 }

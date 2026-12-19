@@ -21,6 +21,8 @@
   "close": "Close",
   "caseSensitiveToggle": "Match Case",
   "wholeWordToggle": "Match Whole Word",
+  "settingBreadcrumb": "Show breadcrumb button",
+  "settingBreadcrumbDesc": "Show a search button on the right of the breadcrumb bar to search the current document",
   "settingDebug": "Debug info",
   "settingDebugDesc": "When enabled, logs locate jumps and shows end-to-end search time in the count area"
 }
