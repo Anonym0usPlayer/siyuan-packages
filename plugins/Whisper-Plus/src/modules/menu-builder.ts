@@ -1,6 +1,6 @@
 import type { Menu, Plugin } from "siyuan";
 import { getHideToolbar, setHideToolbar } from "../api";
-import { PluginConfig } from "../config";
+import { PluginConfig, SLASH_LAYOUT_OPTIONS } from "../config";
 import type { MenuItemDef } from "../config";
 import { SCHEME_MENU_DEFS } from "./scheme-manager";
 import { ThemeManager } from "./theme-manager";
@@ -17,11 +17,13 @@ export function buildConfigMenu(
     themeManager: ThemeManager;
     /** 是否包含「顶栏融合」开关（仅桌面端有意义） */
     includeToolbarFusion: boolean;
+    /** 是否包含「斜杠菜单排版」子菜单（仅桌面端有意义） */
+    includeSlashLayout: boolean;
     /** 特性开关分组（桌面端与移动端可配置项不同） */
     groups: readonly MenuItemDef[][];
   },
 ): void {
-  const { plugin, config, themeManager, includeToolbarFusion, groups } = options;
+  const { plugin, config, themeManager, includeToolbarFusion, includeSlashLayout, groups } = options;
   const i18n = plugin.i18n as Record<string, string>;
   const whisperActive = themeManager.isWhisperTheme();
 
@@ -71,10 +73,38 @@ export function buildConfigMenu(
     });
   }
 
+  // 斜杠菜单排版（子菜单）：两种网格填充方式，桌面端才有意义
+  const addSlashLayoutSubmenu = (): void => {
+    menu.addItem({
+      icon: "iconMenu",
+      label: i18n.slash_layout ?? "slash_layout",
+      type: "submenu",
+      submenu: SLASH_LAYOUT_OPTIONS.map((option) => {
+        const selected = config.get("multicolumn_slash_layout") === option.value;
+        return {
+          iconHTML: "",
+          label: i18n[option.labelKey] ?? option.labelKey,
+          checked: selected,
+          current: selected,
+          click: () => {
+            config.set("multicolumn_slash_layout", option.value);
+          },
+        };
+      }),
+    });
+  };
+
+  // 排版项排在「调试信息」之前：调试信息是菜单末尾的杂项，功能项应聚在一起
+  const debugGroupIndex = groups.findIndex((group) => group.some((item) => item.key === "debug_show_message"));
+
   // 样式特性开关（分组间以分隔线隔开）
   menu.addSeparator();
   groups.forEach((group, index) => {
     if (index > 0) {
+      menu.addSeparator();
+    }
+    if (includeSlashLayout && index === debugGroupIndex) {
+      addSlashLayoutSubmenu();
       menu.addSeparator();
     }
     for (const item of group) {
@@ -88,4 +118,10 @@ export function buildConfigMenu(
       });
     }
   });
+
+  // 没有调试信息分组时（理论上不会发生）兜底放到末尾
+  if (includeSlashLayout && debugGroupIndex === -1) {
+    menu.addSeparator();
+    addSlashLayoutSubmenu();
+  }
 }

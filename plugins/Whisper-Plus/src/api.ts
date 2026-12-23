@@ -47,3 +47,32 @@ export function setHideToolbar(hideToolbar: boolean): Promise<ApiRes<{ hideToolb
     hideToolbar,
   });
 }
+
+/** 读取当前外观模式：0 明亮 / 1 暗黑 / 2 跟随系统 */
+export function getAppearanceMode(): 0 | 1 | 2 {
+  const appearance = window.siyuan?.config?.appearance as { mode?: number; modeOS?: boolean } | undefined;
+  if (appearance?.modeOS) {
+    return 2;
+  }
+  return appearance?.mode === 1 ? 1 : 0;
+}
+
+/**
+ * 切换外观模式（0 明亮 / 1 暗黑 / 2 跟随系统）
+ *
+ * 与内核 #barMode 菜单里的三项行为一致：跟随系统时 mode 取系统当前明暗、modeOS 置真；
+ * 其余情况写入 mode 并清掉 modeOS
+ */
+export function setAppearanceMode(mode: 0 | 1 | 2): Promise<ApiRes<unknown>> {
+  const appearance = window.siyuan?.config?.appearance;
+  if (!appearance) {
+    return Promise.resolve({ code: 500, msg: "appearance config unavailable", data: null });
+  }
+  const isOS = mode === 2;
+  const systemMode = window.matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0;
+  return post("/api/setting/setAppearance", {
+    ...appearance,
+    mode: isOS ? systemMode : mode,
+    modeOS: isOS,
+  });
+}

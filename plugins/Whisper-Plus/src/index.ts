@@ -4,6 +4,7 @@ import type zhCN from "./i18n/zh-CN.json";
 import { PluginConfig, CONFIG_FILE_NAME } from "./config";
 import { WHISPER_FLOWER_SYMBOL } from "./icons";
 import { SchemeManager } from "./modules/scheme-manager";
+import { CardTheme } from "./modules/card-theme";
 import { FeaturesManager } from "./modules/features-manager";
 import { DebugHandler } from "./modules/debug-handler";
 import { BlockFocusHandler } from "./modules/block-focus-handler";
@@ -12,6 +13,7 @@ import { TooltipHandler } from "./modules/tooltip-handler";
 import { MenuHandler } from "./modules/menu-handler";
 import { DialogHandler } from "./modules/dialog-handler";
 import { FileTreeClickHandler } from "./modules/file-tree-click-handler";
+import { SlashMenu } from "./modules/slash-menu";
 import { ConfigMenu } from "./modules/config-menu";
 import { CommandManager } from "./modules/commands";
 import { ThemeManager } from "./modules/theme-manager";
@@ -29,7 +31,7 @@ export default class WhisperPlusPlugin extends Plugin {
   declare i18n: typeof zhCN;
 
   private config = new PluginConfig(this);
-  /** 常驻模块：与当前是否使用浅吟主题无关（主题的启用入口必须始终可用） */
+  /** 常驻模块：与当前是否使用浅吟主题无关（只保留调试与命令面板这类不依赖主题的入口） */
   private modules: ThemeModule[] = [];
   /** 主题配套模块：仅在当前外观模式使用浅吟主题时运行 */
   private themeModules: ThemeModule[] = [];
@@ -54,6 +56,7 @@ export default class WhisperPlusPlugin extends Plugin {
     // 主题配套模块：写入供主题 SCSS 消费的属性，或提供依赖主题样式的交互，仅在当前模式使用浅吟主题时运行
     this.themeModules = [
       new SchemeManager(this, this.config), // 配色方案：data-whisper-appearance / data-whisper-text
+      new CardTheme(), // 卡片主题：注入 data-whisper-appearance="card" 的白色浮雕样式
       new FeaturesManager(this.config), // 样式特性：data-whisper-* 布尔开关
       new BlockFocusHandler(), // 块焦点处理：给焦点所在块添加属性 data-whisper-block-focus
     ];
@@ -62,8 +65,8 @@ export default class WhisperPlusPlugin extends Plugin {
       // 非只读模式
       // 主题管理：启用/禁用浅吟主题（顶栏按钮菜单与命令面板共用）
       const themeManager = new ThemeManager(this);
-      // 顶栏配置菜单：内部按设备类型（isMobile）决定 popup 菜单或底部 sheet
-      this.modules.push(new ConfigMenu(this, this.config, themeManager));
+      // 配置菜单入口：只在当前使用浅吟主题时运行（外观模式菜单注入/移动端顶栏按钮），主题未开启时完全静默
+      this.themeModules.push(new ConfigMenu(this, this.config, themeManager));
       if (!isMobile()) {
         // 以下仅桌面端生效
         this.themeModules.push(new TooltipHandler(this)); // 悬浮提示处理：通过事件总线给 tooltip 添加特定属性
@@ -71,6 +74,7 @@ export default class WhisperPlusPlugin extends Plugin {
         this.themeModules.push(new FileTreeClickHandler()); // 文档树点击：点击空白处取消选中文档或笔记本
         this.themeModules.push(new DialogHandler()); // 对话框处理：为搜索对话框(Dialog)添加 resize__move 类
         this.themeModules.push(new MenuHandler(this)); // 菜单处理：外观模式菜单、页签菜单
+        this.themeModules.push(new SlashMenu(this.config)); // 多列斜杠菜单：样式注入 + 四方向键跨栏导航
       }
       // 命令面板命令：切换主题、切换特性开关、切换到特定配色
       this.modules.push(new CommandManager(this, this.config, themeManager));

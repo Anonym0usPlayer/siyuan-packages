@@ -28,6 +28,8 @@ export const SCHEME_MENU_DEFS: readonly SchemeMenuDef[] = [
     options: [
       { value: "native", labelKey: "scheme_native" },
       { value: "blush", labelKey: "scheme_blush" },
+      { value: "card", labelKey: "scheme_card" },
+      { value: "card_emphasis", labelKey: "scheme_card_emphasis" },
     ],
   },
   {
@@ -47,6 +49,15 @@ export const SCHEME_MENU_DEFS: readonly SchemeMenuDef[] = [
     ],
   },
 ];
+
+/** 卡片模式叠加属性：base 仍是 blush，不替换 data-whisper-appearance；值表示卡片强度 */
+export const CARD_ATTR = "data-whisper-card";
+
+/** 卡片类方案到强度值的映射（明亮模式的 appearance_light 取值） */
+const CARD_SCHEME_STYLES: Record<string, string> = {
+  card: "soft",
+  card_emphasis: "emphasis",
+};
 
 /** 各配置键对应的合法方案名（native 表示思源原生配色，无属性时主题内置默认方案） */
 export const VALID_SCHEMES = SCHEME_MENU_DEFS.reduce<Record<SchemeConfigKey, readonly string[]>>(
@@ -78,7 +89,12 @@ function applySchemeAttributes(config: PluginConfig): void {
 
   // 明亮与暗黑各有一套方案配置，因此属性值随外观模式变化
   const appearanceKey: SchemeConfigKey = mode === "light" ? "appearance_light" : "appearance_dark";
-  syncAttr(root, "data-whisper-appearance", resolveScheme(config, appearanceKey));
+  const scheme = resolveScheme(config, appearanceKey);
+  // 卡片方案基于胭脂：data-whisper-appearance 仍写 blush，让主题完整的胭脂变量生效；
+  // 另用 data-whisper-card 叠加白色浮雕的少量覆盖，soft = 卡片，emphasis = 卡片突出
+  const cardStyle = mode === "light" ? CARD_SCHEME_STYLES[scheme] : undefined;
+  syncAttr(root, "data-whisper-appearance", cardStyle ? "blush" : scheme);
+  syncAttr(root, CARD_ATTR, cardStyle ?? "");
   syncAttr(root, "data-whisper-text", resolveScheme(config, "text"));
 }
 
@@ -119,6 +135,7 @@ export class SchemeManager {
       this.config.offConfigChanged(key, this.onSchemeConfigChanged);
     }
     document.documentElement.removeAttribute("data-whisper-appearance");
+    document.documentElement.removeAttribute(CARD_ATTR);
     document.documentElement.removeAttribute("data-whisper-text");
   }
 }

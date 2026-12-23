@@ -48,6 +48,17 @@ export const CONFIG_SCHEMA = {
     default: true,
     menu: { icon: "iconFont", group: "feature" },
   },
+  /** 多列斜杠菜单：斜杠菜单拉宽为多栏，四方向键跨栏导航（对应 data-whisper-multicolumn-slash；仅桌面端生效） */
+  multicolumn_slash: {
+    type: "boolean",
+    default: true,
+    menu: { icon: "iconMenu", group: "feature", mobile: false },
+  },
+  /** 多列斜杠菜单的排版模式：row = 按行排列，column = 按列排列（仅桌面端生效） */
+  multicolumn_slash_layout: {
+    type: "string",
+    default: "row",
+  },
   /** 是否在启动后显示设备类型等调试消息 */
   debug_show_message: {
     type: "boolean",
@@ -108,6 +119,19 @@ export const CONFIG_MOBILE_MENU_GROUPS: readonly MenuItemDef[][] = CONFIG_MENU_G
 
 /** 样式特性菜单项 */
 export const CONFIG_FEATURE_MENU_ITEMS = MENU_GROUP_MAP.get("feature") ?? [];
+
+/**
+ * 多列斜杠菜单的排版模式（菜单与命令面板共用；合法取值同时作为配置校验的依据）
+ *
+ * - row：按行排列。命令从左到右逐行填，分隔条贯通整行，每行严格对齐
+ * - column：按列排列。先填满第一列再填第二列，分隔条随列内流，行与分隔线同样对齐
+ */
+export const SLASH_LAYOUT_OPTIONS = [
+  { value: "row", labelKey: "slash_layout_row" },
+  { value: "column", labelKey: "slash_layout_column" },
+] as const;
+
+export type SlashLayout = (typeof SLASH_LAYOUT_OPTIONS)[number]["value"];
 
 /** 默认配置（由 schema 在模块加载时生成） */
 const DEFAULT_CONFIG = Object.fromEntries(
